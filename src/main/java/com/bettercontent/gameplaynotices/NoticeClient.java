@@ -17,6 +17,8 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = BetterGameplayNotices.MOD_ID, value = Dist.CLIENT)
 public final class NoticeClient {
+    static final float TITLE_SCALE = 0.72f;
+    static final float HINT_SCALE = 0.58f;
     private static final NoticeQueue QUEUE = new NoticeQueue();
     private static long lastLiveFrame;
 
@@ -72,6 +74,8 @@ public final class NoticeClient {
         long delta = lastLiveFrame == 0 ? 0 : Math.min(100, Math.max(0, now - lastLiveFrame));
         lastLiveFrame = now;
         var frame = QUEUE.advance(delta);
+        PersistentHud.render(event.getGuiGraphics(), event.getWindow().getGuiScaledWidth(),
+                event.getWindow().getGuiScaledHeight(), frame == null ? null : frame.notice());
         if (frame == null) return;
         if (frame.started()) {
             var treatment = NoticeStyle.forTheme(frame.notice().theme());
@@ -97,11 +101,11 @@ public final class NoticeClient {
                 treatment.secondary());
         glyph(graphics, centerX - 4, centerY - 8, treatment, alpha);
         drawText(graphics, notice.title(), centerX, centerY + 2,
-                Math.max(0.55f, Math.min(0.72f,
+                Math.max(0.55f, Math.min(TITLE_SCALE,
                         (screenWidth - 24.0f) / Math.max(1, Minecraft.getInstance().font.width(notice.title())))),
                 alpha, treatment.title(), treatment.outline());
         drawText(graphics, notice.hint(), centerX, centerY + 10,
-                Math.min(0.58f, (screenWidth - 24.0f) / Math.max(1, Minecraft.getInstance().font.width(notice.hint()))),
+                Math.min(HINT_SCALE, (screenWidth - 24.0f) / Math.max(1, Minecraft.getInstance().font.width(notice.hint()))),
                 alpha * 0.82f, treatment.hint(), treatment.outline());
     }
 
