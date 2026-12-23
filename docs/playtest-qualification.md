@@ -1,4 +1,4 @@
-# Better Gameplay Notices — playtest qualification inventory
+# HUD Notification Library — playtest qualification inventory
 
 **Scope:** source at this checkout, not a certification of the build-69 staged binary. No tests or runtime checks were executed while authoring this inventory. The friends' shared-world playtest has not started. Before accepting any result, record the source commit, exact candidate JAR hash and pack pair, and compare staged artifacts with source; a source edit alone does not change a shipped JAR.
 
