@@ -1,4 +1,4 @@
-package com.bettercontent.gameplaynotices;
+package com.goodcontent.hudnotifications;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -6,7 +6,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.common.MinecraftForge;
 
-import static com.bettercontent.gameplaynotices.PersistentNotices.*;
+import static com.goodcontent.hudnotifications.PersistentNotices.*;
 
 final class PersistentHud {
     private PersistentHud() {}

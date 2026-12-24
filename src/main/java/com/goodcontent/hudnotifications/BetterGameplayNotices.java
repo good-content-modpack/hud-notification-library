@@ -1,6 +1,6 @@
-package com.bettercontent.gameplaynotices;
+package com.goodcontent.hudnotifications;
 
-import com.bettercontent.gameplaynotices.diagnostics.PlaytestLog;
+import com.goodcontent.hudnotifications.diagnostics.PlaytestLog;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
@@ -9,7 +9,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod(BetterGameplayNotices.MOD_ID)
 public final class BetterGameplayNotices {
-    public static final String MOD_ID = "better_gameplay_notices";
+    public static final String MOD_ID = "hud_notifications";
     static final PlaytestLog PLAYTEST = new PlaytestLog(MOD_ID);
 
     public BetterGameplayNotices() {

@@ -1,4 +1,4 @@
-package com.bettercontent.gameplaynotices;
+package com.goodcontent.hudnotifications;
 
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.network.NetworkDirection;

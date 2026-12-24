@@ -5,4 +5,4 @@ pluginManagement {
         mavenCentral()
     }
 }
-rootProject.name = "better-gameplay-notices"
+rootProject.name = "hud-notification-library"

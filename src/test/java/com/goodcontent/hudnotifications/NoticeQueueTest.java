@@ -1,11 +1,11 @@
-package com.bettercontent.gameplaynotices;
+package com.goodcontent.hudnotifications;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.bettercontent.gameplaynotices.diagnostics.PlaytestLog;
+import com.goodcontent.hudnotifications.diagnostics.PlaytestLog;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Properties;
@@ -51,7 +51,7 @@ final class NoticeQueueTest {
             public boolean enabled(String category, String level) { return true; }
             public void write(String category, String level, String message) { records.add(message); }
         };
-        var queue = new NoticeQueue(new PlaytestLog("better_gameplay_notices", sink, () -> 0, new Properties()));
+        var queue = new NoticeQueue(new PlaytestLog("hud_notifications", sink, () -> 0, new Properties()));
         var notice = new GameplayNotice("private-caller-identity", NoticeTheme.THREADS,
                 Component.literal("private-title"), Component.literal("private-hint"));
         assertTrue(queue.add(notice));
@@ -74,7 +74,7 @@ final class NoticeQueueTest {
             public boolean enabled(String category, String level) { return false; }
             public void write(String category, String level, String message) { throw new AssertionError("disabled sink"); }
         };
-        var queue = new NoticeQueue(new PlaytestLog("better_gameplay_notices", disabled, () -> 0, new Properties()));
+        var queue = new NoticeQueue(new PlaytestLog("hud_notifications", disabled, () -> 0, new Properties()));
         var notice = new GameplayNotice("one", NoticeTheme.COMBAT, Component.literal("t"), Component.literal("h"));
         assertTrue(queue.add(notice));
         assertFalse(queue.add(notice));

@@ -1,4 +1,4 @@
-package com.bettercontent.gameplaynotices;
+package com.goodcontent.hudnotifications;
 
 /** Central presentation data; senders only choose a theme and supply text. */
 final class NoticeStyle {

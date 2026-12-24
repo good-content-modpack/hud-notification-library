@@ -1,4 +1,4 @@
-package com.bettercontent.gameplaynotices;
+package com.goodcontent.hudnotifications;
 
 /** Client-only, shared journal palette. The journal UI is dark mode only. */
 public final class BetterUiTheme {

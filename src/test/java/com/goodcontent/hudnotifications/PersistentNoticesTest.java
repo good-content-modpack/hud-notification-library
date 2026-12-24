@@ -1,8 +1,8 @@
-package com.bettercontent.gameplaynotices;
+package com.goodcontent.hudnotifications;
 
 import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
-import static com.bettercontent.gameplaynotices.PersistentNotices.*;
+import static com.goodcontent.hudnotifications.PersistentNotices.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PersistentNoticesTest {

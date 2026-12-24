@@ -1,4 +1,4 @@
-package com.bettercontent.gameplaynotices;
+package com.goodcontent.hudnotifications;
 
 import java.util.Objects;
 import java.util.function.BooleanSupplier;

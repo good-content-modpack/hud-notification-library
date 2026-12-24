@@ -1,4 +1,4 @@
-package com.bettercontent.gameplaynotices.diagnostics;
+package com.goodcontent.hudnotifications.diagnostics;
 
 import org.junit.jupiter.api.Test;
 import java.util.ArrayList;

@@ -1,6 +1,6 @@
-package com.bettercontent.gameplaynotices;
+package com.goodcontent.hudnotifications;
 
-import com.bettercontent.gameplaynotices.diagnostics.PlaytestLog;
+import com.goodcontent.hudnotifications.diagnostics.PlaytestLog;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;

@@ -1,4 +1,4 @@
-package com.bettercontent.gameplaynotices;
+package com.goodcontent.hudnotifications;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -19,7 +19,7 @@ public final class PersistentNotices extends Event {
         final Map<String, Row> rows = new LinkedHashMap<>();
         Row heading;
         int additional;
-        String overflowKey = "hud.better_gameplay_notices.more";
+        String overflowKey = "hud.hud_notifications.more";
 
         int overflow(int visible) { return additional + Math.max(0, rows.size() - visible); }
     }

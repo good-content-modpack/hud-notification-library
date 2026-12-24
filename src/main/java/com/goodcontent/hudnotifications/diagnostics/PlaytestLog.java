@@ -1,4 +1,4 @@
-package com.bettercontent.gameplaynotices.diagnostics;
+package com.goodcontent.hudnotifications.diagnostics;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -8,7 +8,7 @@ plugins {
 
 val modId = property("mod_id") as String
 val modVersion = property("mod_version") as String
-group = "com.bettercontent"
+group = "com.goodcontent"
 version = modVersion
 base { archivesName.set(property("artifact_name") as String) }
 java { toolchain.languageVersion.set(JavaLanguageVersion.of(17)) }

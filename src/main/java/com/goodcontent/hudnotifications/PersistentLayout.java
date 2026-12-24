@@ -1,4 +1,4 @@
-package com.bettercontent.gameplaynotices;
+package com.goodcontent.hudnotifications;
 
 /** GUI-scaled coordinates. Keep both columns outside the crosshair even at narrow scales. */
 public record PersistentLayout(int x, int y, int width, int height, int keyX, int keyWidth) {

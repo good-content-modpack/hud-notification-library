@@ -1,6 +1,6 @@
-package com.bettercontent.gameplaynotices;
+package com.goodcontent.hudnotifications;
 
-import com.bettercontent.gameplaynotices.diagnostics.PlaytestLog;
+import com.goodcontent.hudnotifications.diagnostics.PlaytestLog;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.Objects;
