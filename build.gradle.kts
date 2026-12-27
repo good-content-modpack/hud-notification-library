@@ -37,7 +37,11 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter:5.10.2")
 }
 
-tasks.named<Jar>("jar") { finalizedBy("reobfJar") }
+tasks.named<Jar>("jar") {
+    // A plain jar task must never overwrite the canonical reobfuscated provider.
+    destinationDirectory.set(layout.buildDirectory.dir("intermediates/official-mapped"))
+    finalizedBy("reobfJar")
+}
 // Explicit nonshipping provider for sibling mapped runClient/runServer qualification.
 // The canonical assemble/stageRuntimeJar artifact remains reobfuscated for production.
 val mappedDevJar by tasks.registering(Jar::class) {
@@ -65,8 +69,7 @@ tasks.withType<Test>().configureEach {
     useJUnitPlatform()
     // JVM-only logger output belongs to retained build outputs, never the source root/run/.
     val testWork = project.layout.buildDirectory.dir("test-work/${name}/${UUID.randomUUID()}")
-    workingDir(testWork.get().asFile)
-    outputs.dir(testWork).withPropertyName("isolatedTestWorkerDirectory")
+    localState.register(testWork)
     doFirst {
         val directory = testWork.get().asFile.toPath()
         generateSequence(directory) { it.parent }.forEach { ancestor ->
@@ -76,6 +79,7 @@ tasks.withType<Test>().configureEach {
         check(Files.list(directory).use { !it.findAny().isPresent }) {
             "Fresh JVM test working directory contains unexpected input: $directory"
         }
+        workingDir(directory.toFile())
         logger.lifecycle("BC_JVM_TEST_WORK task={} cwd={}", path, directory)
     }
 }

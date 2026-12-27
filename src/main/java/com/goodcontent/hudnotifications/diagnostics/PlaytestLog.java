@@ -96,19 +96,23 @@ public final class PlaytestLog {
     }
     public boolean enabled(String category) { return sink.enabled(category, "DEBUG"); }
     public synchronized boolean traceEnabled(String category) {
-        if (!sink.enabled(category, "TRACE")) return false;
-        if (!validFocus && !traceNotice) {
-            traceNotice = true;
-            sink.write("status", "INFO", bounded(base("logging.trace", Context.common(), "disabled", "focus_required")));
-        }
-        if (validFocus && traceStarted && (clock.getAsLong() - traceStart >= TRACE_WINDOW || traceRecords >= 1000)) {
-            if (!traceNotice) {
-                traceNotice = true;
-                sink.write("status", "INFO", bounded(base("logging.trace", Context.common(), "disabled", "trace_expired")));
-            }
+        return sink.enabled(category, "TRACE") && traceAvailable(clock.getAsLong());
+    }
+    private boolean traceAvailable(long now) {
+        if (!validFocus) {
+            traceDisabled("focus_required");
             return false;
         }
-        return validFocus;
+        if (traceStarted && (now - traceStart >= TRACE_WINDOW || traceRecords >= 1000)) {
+            traceDisabled("trace_expired");
+            return false;
+        }
+        return true;
+    }
+    private void traceDisabled(String reason) {
+        if (traceNotice) return;
+        traceNotice = true;
+        sink.write("status", "INFO", bounded(base("logging.trace", Context.common(), "disabled", reason)));
     }
     public void status(String side) { status(side, "unknown", "unknown", () -> ""); }
     public synchronized void status(String side, String version, String source, Supplier<String> fields) {
@@ -134,26 +138,13 @@ public final class PlaytestLog {
         String level = trace ? "TRACE" : "DEBUG";
         if (!sink.enabled(category, level)) return;
         long now = clock.getAsLong();
-        if (now - windowStart >= WINDOW) flush(context.side(), now);
         if (trace) {
-            if (!validFocus) {
-                if (!traceNotice) {
-                    traceNotice = true;
-                    sink.write("status", "INFO", bounded(base("logging.trace", context, "disabled", "focus_required")));
-                }
-                return;
-            }
-            if (!focusDimension.equals(context.dimension()) || (!focusSubject.isEmpty() && !focusSubject.equals(context.subject()))
+            if (!traceAvailable(now) || !focusDimension.equals(context.dimension())
+                || (!focusSubject.isEmpty() && !focusSubject.equals(context.subject()))
                 || (!focusPos.isEmpty() && !focusPos.equals(context.pos()))) return;
             if (!traceStarted) { traceStarted = true; traceStart = now; }
-            if (now - traceStart >= TRACE_WINDOW || traceRecords >= 1000) {
-                if (!traceNotice) {
-                    traceNotice = true;
-                    sink.write("status", "INFO", bounded(base("logging.trace", context, "disabled", "trace_expired")));
-                }
-                return;
-            }
         }
+        if (now - windowStart >= WINDOW) flush(context.side(), now);
         attempted++;
         String key = code(category) + "." + code(event) + ":" + code(reason);
         if (reasons.containsKey(key)) reasons.put(key, reasons.get(key) + 1);

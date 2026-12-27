@@ -9,13 +9,14 @@ final class NoticeCodec {
     static void encode(GameplayNotice notice, FriendlyByteBuf buffer) {
         buffer.writeUtf(notice.identity(), 160);
         buffer.writeEnum(notice.theme());
-        buffer.writeComponent(notice.title());
-        buffer.writeComponent(notice.hint());
+        buffer.writeUtf(notice.wireTitle(), GameplayNotice.MAX_WIRE_TEXT);
+        buffer.writeUtf(notice.wireHint(), GameplayNotice.MAX_WIRE_TEXT);
         buffer.writeInt(notice.accentRgb());
     }
 
     static GameplayNotice decode(FriendlyByteBuf buffer) {
         return new GameplayNotice(buffer.readUtf(160), buffer.readEnum(NoticeTheme.class),
-                buffer.readComponent(), buffer.readComponent(), buffer.readInt());
+                GameplayNotice.decodeText(buffer.readUtf(GameplayNotice.MAX_WIRE_TEXT)),
+                GameplayNotice.decodeText(buffer.readUtf(GameplayNotice.MAX_WIRE_TEXT)), buffer.readInt());
     }
 }

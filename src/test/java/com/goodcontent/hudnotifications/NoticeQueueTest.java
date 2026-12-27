@@ -3,6 +3,7 @@ package com.goodcontent.hudnotifications;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.goodcontent.hudnotifications.diagnostics.PlaytestLog;
@@ -111,6 +112,40 @@ final class NoticeQueueTest {
         }
         assertEquals(NoticeTheme.values().length, queue.size());
         assertFalse(NoticeStyle.forTheme(NoticeTheme.SPAWN).accent() == NoticeStyle.forTheme(NoticeTheme.LIFE).accent());
+    }
+
+    @Test
+    void queuedComponentsOwnNestedSiblingsAndTranslatedArguments() {
+        var nested = Component.literal("nested");
+        var argument = Component.literal("original ").append(nested);
+        var mutableTitle = Component.translatableWithFallback("test.notice.title", "%s", argument);
+        var notice = new GameplayNotice("test:owned", NoticeTheme.COMBAT, mutableTitle, Component.literal("hint"));
+        var queue = new NoticeQueue();
+        assertTrue(queue.add(notice));
+        nested.append(" changed externally");
+        var callerCopy = (net.minecraft.network.chat.MutableComponent) notice.title();
+        ((net.minecraft.network.chat.MutableComponent) ((net.minecraft.network.chat.contents.TranslatableContents)
+                callerCopy.getContents()).getArgs()[0]).append(" changed through accessor");
+        assertEquals("original nested", queue.advance(0).notice().title().getString());
+        var bytes = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            NoticeCodec.encode(notice, bytes);
+            assertEquals("original nested", NoticeCodec.decode(bytes).title().getString());
+        } finally { bytes.release(); }
+    }
+
+    @Test
+    void wireLimitsUseSerializedComponentNotLocalizedLength() {
+        var fallback = "wide translation ".repeat(24);
+        var title = Component.translatableWithFallback("test.notice.translation", fallback);
+        var notice = new GameplayNotice("test:locale", NoticeTheme.COMBAT, title, Component.empty());
+        var bytes = new FriendlyByteBuf(Unpooled.buffer());
+        try {
+            NoticeCodec.encode(notice, bytes);
+            assertEquals(fallback, NoticeCodec.decode(bytes).title().getString());
+        } finally { bytes.release(); }
+        assertThrows(IllegalArgumentException.class, () -> new GameplayNotice("test:large", NoticeTheme.COMBAT,
+                Component.literal("x".repeat(GameplayNotice.MAX_WIRE_TEXT + 1)), Component.empty()));
     }
 
     @Test

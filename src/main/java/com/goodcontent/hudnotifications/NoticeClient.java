@@ -6,6 +6,7 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraftforge.api.distmarker.Dist;
@@ -100,13 +101,11 @@ public final class NoticeClient {
                 centerX, centerY - 5, notice.accentRgb(),
                 treatment.secondary());
         glyph(graphics, centerX - 4, centerY - 8, treatment, alpha);
-        drawText(graphics, notice.title(), centerX, centerY + 2,
-                Math.max(0.55f, Math.min(TITLE_SCALE,
-                        (screenWidth - 24.0f) / Math.max(1, Minecraft.getInstance().font.width(notice.title())))),
-                alpha, treatment.title(), treatment.outline());
-        drawText(graphics, notice.hint(), centerX, centerY + 10,
-                Math.min(HINT_SCALE, (screenWidth - 24.0f) / Math.max(1, Minecraft.getInstance().font.width(notice.hint()))),
-                alpha * 0.82f, treatment.hint(), treatment.outline());
+        int available = screenWidth - 24;
+        drawText(graphics, notice.titleForRender(), centerX, centerY + 2, available,
+                TITLE_SCALE, 0.55f, alpha, treatment.title(), treatment.outline());
+        drawText(graphics, notice.hintForRender(), centerX, centerY + 10, available,
+                HINT_SCALE, 0.0f, alpha * 0.82f, treatment.hint(), treatment.outline());
     }
 
     static float alpha(long elapsed, long duration) {
@@ -124,19 +123,24 @@ public final class NoticeClient {
         }
     }
 
-    private static void drawText(GuiGraphics graphics, Component text, int x, int y,
-            float scale, float alpha, int foreground, int outline) {
-        int width = Minecraft.getInstance().font.width(text);
+    private static void drawText(GuiGraphics graphics, Component text, int x, int y, int available,
+            float preferred, float minimum, float alpha, int foreground, int outline) {
+        if (available <= 0) return;
+        var font = Minecraft.getInstance().font;
+        int width = font.width(text);
+        float scale = Math.max(minimum, Math.min(preferred, available / (float) Math.max(1, width + 2)));
+        int maxWidth = Math.max(0, (int) (available / scale) - 2);
+        var visual = width <= maxWidth ? text.getVisualOrderText() : Language.getInstance().getVisualOrder(font.substrByWidth(text, maxWidth));
+        width = font.width(visual);
         int a = Math.round(alpha * 255) << 24;
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(x, y, 0);
         pose.scale(scale, scale, 1);
         for (int ox = -1; ox <= 1; ox++) for (int oy = -1; oy <= 1; oy++) {
-            if (ox != 0 || oy != 0) graphics.drawString(Minecraft.getInstance().font, text,
-                    -width / 2 + ox, oy, a | outline, false);
+            if (ox != 0 || oy != 0) graphics.drawString(font, visual, -width / 2 + ox, oy, a | outline, false);
         }
-        graphics.drawString(Minecraft.getInstance().font, text, -width / 2, 0,
+        graphics.drawString(font, visual, -width / 2, 0,
                 a | foreground, false);
         pose.popPose();
     }

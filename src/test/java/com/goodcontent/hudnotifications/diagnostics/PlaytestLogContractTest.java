@@ -62,6 +62,7 @@ public final class PlaytestLogContractTest {
         absent.trace("detail", "one", context, "observed", "focus", () -> { throw new AssertionError("absent focus evaluated"); });
         absent.trace("detail", "two", context, "observed", "focus", () -> "");
         check(sink.messages.size() == 1 && sink.messages.get(0).contains("focus_required"), "missing focus notice floods");
+        checkPublicTraceNotice(sink.messages.get(0), context);
         Properties props = new Properties(); props.setProperty("bc.playtest.trace.test_mod.dimension", "minecraft:overworld");
         props.setProperty("bc.playtest.trace.test_mod.subject", context.subject());
         PlaytestLog focused = new PlaytestLog("test_mod", sink, now::get, props);
@@ -72,6 +73,8 @@ public final class PlaytestLogContractTest {
         check(sink.messages.get(sink.messages.size() - 1).startsWith("TRACE "), "focused trace absent");
         now.set(60_000_000_000L);
         focused.trace("detail", "expired", context, "observed", "focus", () -> { throw new AssertionError("expired trace evaluated"); });
+        check(sink.messages.get(sink.messages.size() - 1).contains("trace_expired"), "trace expiry notice absent");
+        checkPublicTraceNotice(sink.messages.get(sink.messages.size() - 1), context);
         focused.reset("server"); int after = sink.messages.size();
         focused.trace("detail", "still_expired", context, "observed", "focus", () -> { throw new AssertionError("trace rearmed"); });
         check(sink.messages.size() == after, "reset rearmed trace");
@@ -81,6 +84,11 @@ public final class PlaytestLogContractTest {
         props.remove("bc.playtest.trace.test_mod.subject");
         props.setProperty("bc.playtest.trace.test_mod.pos", "9999999999,0,0");
         check(!new PlaytestLog("test_mod", sink, now::get, props).traceEnabled("detail"), "overflowing block coordinate accepted");
+    }
+    private static void checkPublicTraceNotice(String line, PlaytestLog.Context privateContext) {
+        check(line.startsWith("INFO ") && line.contains("side=common"), "trace status did not use context-free INFO");
+        check(!line.contains(privateContext.dimension()) && !line.contains(privateContext.subject()) && !line.contains(privateContext.pos()),
+                "trace status disclosed private context");
     }
     @Test public void sourceIdentityIsBoundedAndRejectsOtherModsOrMalformedMetadata() {
         PlaytestLog log = new PlaytestLog("test_mod", new Capture(), () -> 0L, new Properties());
