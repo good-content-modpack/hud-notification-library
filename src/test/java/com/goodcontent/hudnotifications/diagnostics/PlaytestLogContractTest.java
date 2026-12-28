@@ -37,6 +37,27 @@ public final class PlaytestLogContractTest {
         log.event("other", "later", "server", "accepted", "committed", () -> "");
         check(sink.messages.get(sink.messages.size() - 1).contains("event=later"), "time failed to refill");
     }
+    @Test public void logicalSideWindowsRetainSeparateCountsAndShareTheBurst() {
+        Capture sink = new Capture(); AtomicLong now = new AtomicLong();
+        PlaytestLog log = new PlaytestLog("test_mod", sink, now::get, new Properties());
+        for (int i = 0; i < 12; i++) {
+            log.event("wire", "send", "server", "accepted", "outbound", () -> "");
+            log.event("hud", "shown", "client", "accepted", "visible", () -> "");
+        }
+        check(sink.messages.size() == 20, "logical sides received independent burst allowances");
+        now.set(30_000_000_000L);
+        log.summary("client");
+        log.reset("client");
+        check(log.aggregationKeys() == 1, "client logout cleared server keys");
+        String client = sink.messages.get(sink.messages.size() - 1);
+        check(client.contains("side=client") && client.contains("attempted=12") && client.contains("count.hud.shown:visible=12")
+                && !client.contains("count.wire"), "client summary consumed server evidence");
+        log.reset("server");
+        String server = sink.messages.get(sink.messages.size() - 1);
+        check(server.contains("side=server") && server.contains("attempted=12") && server.contains("count.wire.send:outbound=12")
+                && !server.contains("count.hud"), "server summary lost server evidence");
+        check(log.aggregationKeys() == 0, "server stop failed to clear its keys");
+    }
     @Test public void boundedCardinalityEscapingAndLength() {
         Capture sink = new Capture(); AtomicLong now = new AtomicLong();
         PlaytestLog log = new PlaytestLog("test_mod", sink, now::get, new Properties());
@@ -118,6 +139,7 @@ public final class PlaytestLogContractTest {
         tests.disabledIsLazyAndStatusIsExplicit(); tests.globalBudgetSummariesAndTeardownDoNotRearmAllowance();
         tests.boundedCardinalityEscapingAndLength(); tests.traceRequiresValidMatchingFocusAndExpiresWithoutRearming();
         tests.concurrentProducersShareOneBudget(); tests.sourceIdentityIsBoundedAndRejectsOtherModsOrMalformedMetadata();
-        System.out.println("PlaytestLog contract: 6 cases passed");
+        tests.logicalSideWindowsRetainSeparateCountsAndShareTheBurst();
+        System.out.println("PlaytestLog contract: 7 cases passed");
     }
 }

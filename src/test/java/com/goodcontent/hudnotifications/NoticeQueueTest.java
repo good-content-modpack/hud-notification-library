@@ -16,6 +16,28 @@ import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 
 final class NoticeQueueTest {
+    @Test void statusReportsTheRegisteredProtocolValue() {
+        assertTrue(BetterGameplayNotices.statusFields().contains("network_protocol=" + NoticeNetwork.VERSION));
+    }
+
+    @Test void packedFontAlphaNeverRoutesOpaqueSentinelsIntoTextDrawing() {
+        long duration = NoticeQueue.THREAD_DURATION_MS;
+        for (long elapsed : new long[]{0, 1, duration - 1, duration}) {
+            int alpha = NoticeClient.textAlphaByte(NoticeClient.alpha(elapsed, duration));
+            assertFalse(NoticeClient.drawsText(alpha));
+        }
+        assertFalse(NoticeClient.drawsText(3));
+        assertTrue(NoticeClient.drawsText(4));
+        assertTrue(NoticeClient.drawsText(NoticeClient.textAlphaByte(NoticeClient.alpha(30, duration))));
+    }
+
+    @Test void longLocalizedTitleFitsEntireSmallViewportIncludingOutline() {
+        float scale = NoticeClient.fittingTextScale(320 - 24, 600, NoticeClient.TITLE_SCALE);
+        assertTrue(scale < 0.55f && scale > 0);
+        assertTrue(scale * 602 <= 296.0001f);
+        assertEquals(NoticeClient.TITLE_SCALE, NoticeClient.fittingTextScale(296, 80, NoticeClient.TITLE_SCALE));
+        assertEquals(0f, NoticeClient.fittingTextScale(0, 600, NoticeClient.TITLE_SCALE));
+    }
     @Test
     void noticesFromBothThemesShareOneQueueWithoutDuplicates() {
         var queue = new NoticeQueue();

@@ -32,6 +32,21 @@ final class NoticeReminderTest {
     }
 
     @Test
+    void negativeClockOriginStillStartsAndRetriesANewKey() {
+        var time = new AtomicLong(-60_000);
+        var transport = new Transport();
+        var reminder = new NoticeReminder(time::get, transport);
+        reminder.tick("spawn", notice("spawn"), () -> true, true);
+        assertEquals(1, transport.submitted);
+        time.addAndGet(4_999);
+        reminder.tick("spawn", notice("spawn"), () -> true, true);
+        assertEquals(1, transport.submitted);
+        time.incrementAndGet();
+        reminder.tick("spawn", notice("spawn"), () -> true, true);
+        assertEquals(2, transport.submitted);
+    }
+
+    @Test
     void visiblePromptRepeatsOnlyOneMinuteAfterActuallyShown() {
         var time = new AtomicLong(1_000);
         var transport = new Transport();

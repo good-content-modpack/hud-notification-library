@@ -35,6 +35,21 @@ class PersistentNoticesTest {
         assertNull(frame.left.heading);
     }
 
+    @Test void overflowOnlyConsumesSpaceWhenThereAreActuallyHiddenRows() {
+        int top = PersistentLayout.safeTop(320, 160, 200);
+        assertEquals(89, 160 - top);
+        assertEquals(new PersistentLayout.Capacity(5, false), PersistentLayout.capacity(160 - top, true, 5, 0));
+        assertEquals(new PersistentLayout.Capacity(4, true), PersistentLayout.capacity(160 - top, true, 5, 3));
+        assertEquals(new PersistentLayout.Capacity(5, true), PersistentLayout.capacity(160 - top, false, 5, 3));
+    }
+
+    @Test void shortScreenDoesNotForceRowsOnTopOfAnnouncement() {
+        int top = PersistentLayout.safeTop(320, 64, 200);
+        assertEquals(39, top);
+        assertEquals(new PersistentLayout.Capacity(0, false), PersistentLayout.capacity(64 - top, true, 5, 3));
+        assertEquals(new PersistentLayout.Capacity(1, false), PersistentLayout.capacity(64 - top, false, 1, 0));
+    }
+
     @Test void wideAnnouncementClearsBothColumnsOnSmallScreens() {
         assertEquals(0, PersistentLayout.safeTop(854, 480, 200));
         assertEquals(0, PersistentLayout.safeTop(320, 240, 0));

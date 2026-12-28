@@ -6,7 +6,6 @@ import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
-import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraftforge.api.distmarker.Dist;
@@ -103,9 +102,9 @@ public final class NoticeClient {
         glyph(graphics, centerX - 4, centerY - 8, treatment, alpha);
         int available = screenWidth - 24;
         drawText(graphics, notice.titleForRender(), centerX, centerY + 2, available,
-                TITLE_SCALE, 0.55f, alpha, treatment.title(), treatment.outline());
+                TITLE_SCALE, alpha, treatment.title(), treatment.outline());
         drawText(graphics, notice.hintForRender(), centerX, centerY + 10, available,
-                HINT_SCALE, 0.0f, alpha * 0.82f, treatment.hint(), treatment.outline());
+                HINT_SCALE, alpha * 0.82f, treatment.hint(), treatment.outline());
     }
 
     static float alpha(long elapsed, long duration) {
@@ -123,16 +122,23 @@ public final class NoticeClient {
         }
     }
 
+    static float fittingTextScale(int available, int measured, float preferred) {
+        return available <= 0 ? 0 : Math.min(preferred, (float)(available / (Math.max(0, measured) + 2.0)));
+    }
+
+    static int textAlphaByte(float alpha) { return Math.round(Math.max(0, Math.min(1, alpha)) * 255); }
+    static boolean drawsText(int alphaByte) { return alphaByte >= 4; } // Font.adjustColor otherwise treats 0–3 as opaque.
+
     private static void drawText(GuiGraphics graphics, Component text, int x, int y, int available,
-            float preferred, float minimum, float alpha, int foreground, int outline) {
-        if (available <= 0) return;
+            float preferred, float alpha, int foreground, int outline) {
+        int opacity = textAlphaByte(alpha);
+        if (available <= 0 || !drawsText(opacity)) return;
         var font = Minecraft.getInstance().font;
-        int width = font.width(text);
-        float scale = Math.max(minimum, Math.min(preferred, available / (float) Math.max(1, width + 2)));
-        int maxWidth = Math.max(0, (int) (available / scale) - 2);
-        var visual = width <= maxWidth ? text.getVisualOrderText() : Language.getInstance().getVisualOrder(font.substrByWidth(text, maxWidth));
-        width = font.width(visual);
-        int a = Math.round(alpha * 255) << 24;
+        var visual = text.getVisualOrderText();
+        int width = font.width(visual);
+        if (width == 0) return;
+        float scale = fittingTextScale(available, width, preferred);
+        int a = opacity << 24;
         PoseStack pose = graphics.pose();
         pose.pushPose();
         pose.translate(x, y, 0);

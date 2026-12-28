@@ -7,7 +7,16 @@ public record PersistentLayout(int x, int y, int width, int height, int keyX, in
     private static final int MARGIN = 6;
 
     public static int visibleRows(int screenHeight) {
-        return Math.min(PersistentNotices.LIMIT, Math.max(1, (screenHeight - 38) / STEP));
+        return capacity(screenHeight, true, PersistentNotices.LIMIT, 1).rows();
+    }
+
+    record Capacity(int rows, boolean overflow) {}
+    static Capacity capacity(int freeHeight, boolean heading, int suppliedRows, int additional) {
+        int slots = Math.max(0, (freeHeight - (heading ? HEADER : 0) - 6) / STEP);
+        int rows = Math.min(suppliedRows, Math.min(PersistentNotices.LIMIT, slots));
+        boolean needsOverflow = additional > 0 || rows < suppliedRows;
+        if (needsOverflow && slots <= rows) rows = Math.max(0, rows - 1);
+        return new Capacity(rows, needsOverflow && rows > 0);
     }
 
     private static int columnWidth(int screenWidth) {

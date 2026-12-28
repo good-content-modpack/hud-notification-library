@@ -64,7 +64,7 @@ final class NoticeQueue {
     void maintainTransient() {
         var pending = transientNotice;
         if (pending != null && ((!pending.shown && clock.getAsLong() - pending.submittedAt >= TRANSIENT_PENDING_MS)
-                || !pending.valid.getAsBoolean())) transientNotice = null;
+                || !pending.valid.getAsBoolean()) && transientNotice == pending) transientNotice = null;
     }
     private long elapsedMs;
     private boolean announced;

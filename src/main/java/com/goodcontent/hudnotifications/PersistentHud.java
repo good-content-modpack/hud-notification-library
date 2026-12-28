@@ -3,6 +3,7 @@ package com.goodcontent.hudnotifications;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.common.MinecraftForge;
 
@@ -20,18 +21,24 @@ final class PersistentHud {
                 font.width(announcement.title()) * NoticeClient.TITLE_SCALE,
                 font.width(announcement.hint()) * NoticeClient.HINT_SCALE));
         int top = PersistentLayout.safeTop(width, height, textWidth);
-        draw(graphics, font, width, height, top, Side.LEFT, notices.left);
-        draw(graphics, font, width, height, top, Side.RIGHT, notices.right);
+        // Own this GUI buffer scope; do not defer labels past the central announcement.
+        graphics.flush();
+        try {
+            draw(graphics, font, width, height, top, Side.LEFT, notices.left);
+            draw(graphics, font, width, height, top, Side.RIGHT, notices.right);
+        } finally { graphics.flush(); }
     }
 
     private static void draw(GuiGraphics graphics, Font font, int width, int height, int top, Side side, Column column) {
         if (column.rows.isEmpty()) return;
-        int visible = Math.min(column.rows.size(), PersistentLayout.visibleRows(height - top));
-        int overflow = column.overflow(visible);
         var heading = column.heading;
+        var capacity = PersistentLayout.capacity(height - top, heading != null, column.rows.size(), column.additional);
+        int visible = capacity.rows();
+        if (visible == 0) return;
+        int overflow = capacity.overflow() ? column.overflow(visible) : 0;
         int keyWidth = heading == null ? 0 : Math.min(54, font.width(heading.binding()) + 8);
         var layout = PersistentLayout.calculate(side, width, height, keyWidth,
-                visible + (overflow > 0 ? 1 : 0), heading != null, top);
+                visible + (capacity.overflow() ? 1 : 0), heading != null, top);
         if (layout.width() < 12) return;
         int y = layout.y() + 3;
         boolean right = side == Side.RIGHT;
@@ -71,9 +78,8 @@ final class PersistentHud {
     }
 
     private static void outlined(GuiGraphics graphics, Font font, String text, int x, int y, int color) {
-        for (int dx = -1; dx <= 1; dx++) for (int dy = -1; dy <= 1; dy++) {
-            if (dx != 0 || dy != 0) graphics.drawString(font, text, x + dx, y + dy, 0xff000000, false);
-        }
-        graphics.drawString(font, text, x, y, color, false);
+        if (text.isEmpty()) return;
+        font.drawInBatch8xOutline(Component.literal(text).getVisualOrderText(), x, y, color, 0xff000000,
+                graphics.pose().last().pose(), graphics.bufferSource(), LightTexture.FULL_BRIGHT);
     }
 }

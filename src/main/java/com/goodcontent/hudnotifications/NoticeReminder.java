@@ -39,12 +39,12 @@ public final class NoticeReminder {
             clear();
             return;
         }
+        long now = clock.getAsLong();
         if (!stateKey.equals(key)) {
             clear();
             key = stateKey;
-            nextAttempt = 0;
+            nextAttempt = now;
         }
-        long now = clock.getAsLong();
         if (!canSubmit || now < nextAttempt) return;
         nextAttempt = now + RETRY_MS;
         transport.submit(key, Objects.requireNonNull(notice), valid, () -> {

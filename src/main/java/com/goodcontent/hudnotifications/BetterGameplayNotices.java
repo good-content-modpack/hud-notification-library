@@ -16,10 +16,12 @@ public final class BetterGameplayNotices {
         NoticeNetwork.register();
         PLAYTEST.status("common", ModList.get().getModContainerById(MOD_ID)
                 .map(mod -> mod.getModInfo().getVersion().toString()).orElse("UNKNOWN"), source(),
-                () -> PlaytestLog.fields("enabled", true, "network_protocol", 2));
+                BetterGameplayNotices::statusFields);
         MinecraftForge.EVENT_BUS.addListener(BetterGameplayNotices::serverTick);
         MinecraftForge.EVENT_BUS.addListener(BetterGameplayNotices::serverStopped);
     }
+
+    static String statusFields() { return PlaytestLog.fields("enabled", true, "network_protocol", NoticeNetwork.VERSION); }
 
     private static String source() {
         var file = ModList.get().getModFileById(MOD_ID);

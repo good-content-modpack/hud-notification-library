@@ -86,6 +86,21 @@ final class TransientNoticeTest {
     }
 
     @Test
+    void validityCallbackCannotDropReplacementSubmittedDuringItsEvaluation() {
+        var replace = new AtomicBoolean();
+        var next = notice("replacement", NoticeTheme.TRACES);
+        queue.submitTransient("same-slot", notice("old", NoticeTheme.TRACES), () -> {
+            if (!replace.get()) return true;
+            submit("same-slot", next);
+            return false;
+        }, () -> fail("retired notice cannot be shown"));
+        replace.set(true);
+        queue.maintainTransient();
+        assertEquals(new NoticeQueue.Frame(next, 0, true), queue.advance(0));
+        assertEquals(1, shown.get());
+    }
+
+    @Test
     void invalidityCancelsPendingAndVisibleEvenWithoutRender() {
         var valid = new AtomicBoolean(true);
         for (boolean visible : new boolean[] {false, true}) {
