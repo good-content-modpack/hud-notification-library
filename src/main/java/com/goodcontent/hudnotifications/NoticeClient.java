@@ -99,12 +99,27 @@ public final class NoticeClient {
         particles(graphics, notice.identity().hashCode(), elapsed, NoticeQueue.duration(notice), alpha,
                 centerX, centerY - 5, notice.accentRgb(),
                 treatment.secondary());
-        glyph(graphics, centerX - 4, centerY - 8, treatment, alpha);
+        if (usesPillagerIcon(notice)) {
+            graphics.setColor(1f, 1f, 1f, alpha);
+            try {
+                graphics.blit(PILLAGER, centerX - 4, centerY - 9, 8, 10, 8f, 8f, 8, 10, 64, 64);
+            } finally {
+                graphics.setColor(1f, 1f, 1f, 1f);
+            }
+        } else glyph(graphics, centerX - 4, centerY - 8, treatment, alpha);
         int available = screenWidth - 24;
         drawText(graphics, notice.titleForRender(), centerX, centerY + 2, available,
                 TITLE_SCALE, alpha, treatment.title(), treatment.outline());
         drawText(graphics, notice.hintForRender(), centerX, centerY + 10, available,
                 HINT_SCALE, alpha * 0.82f, treatment.hint(), treatment.outline());
+    }
+
+    // Local evidence prompt only. Preserve the combat theme's queue timing and wire ID.
+    private static final net.minecraft.resources.ResourceLocation PILLAGER =
+            new net.minecraft.resources.ResourceLocation("minecraft", "textures/entity/illager/pillager.png");
+
+    static boolean usesPillagerIcon(GameplayNotice notice) {
+        return notice.theme() == NoticeTheme.COMBAT && "traces:pillagers_nearby".equals(notice.identity());
     }
 
     static float alpha(long elapsed, long duration) {

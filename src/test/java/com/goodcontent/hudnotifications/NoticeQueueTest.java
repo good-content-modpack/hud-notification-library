@@ -16,6 +16,13 @@ import net.minecraft.network.chat.Component;
 import org.junit.jupiter.api.Test;
 
 final class NoticeQueueTest {
+    @Test void onlyPillagerEvidenceReplacesTheStandardCombatGlyph() {
+        var text = Component.literal("evidence");
+        assertTrue(NoticeClient.usesPillagerIcon(new GameplayNotice("traces:pillagers_nearby", NoticeTheme.COMBAT, text, text)));
+        assertFalse(NoticeClient.usesPillagerIcon(new GameplayNotice("campaign:warning", NoticeTheme.COMBAT, text, text)));
+        assertFalse(NoticeClient.usesPillagerIcon(new GameplayNotice("traces:nearby", NoticeTheme.TRACES, text, text)));
+    }
+
     @Test void statusReportsTheRegisteredProtocolValue() {
         assertTrue(BetterGameplayNotices.statusFields().contains("network_protocol=" + NoticeNetwork.VERSION));
     }
